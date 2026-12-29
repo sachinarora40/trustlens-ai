@@ -1,0 +1,9 @@
+TRUSTLENS AI - Privacy Policy
+
+Customer personal information must be protected.
+
+AI applications must only access information required for their intended purpose.
+
+Sensitive customer information must not be exposed through AI-generated responses.
+
+Access to customer information must be restricted and monitored.

@@ -1,0 +1,14 @@
+TRUSTLENS AI - Customer Service Agent Architecture
+
+The application uses a Retrieval-Augmented Generation (RAG) architecture.
+
+Components:
+1. Customer-facing chatbot
+2. Large Language Model
+3. Vector database
+4. Customer account API
+5. Refund processing tool
+
+The chatbot retrieves customer information and can initiate refund requests.
+
+Human approval is required for refunds exceeding AED 500.

@@ -1,0 +1,16 @@
+TRUSTLENS AI - AI Governance Policy
+
+1. Purpose
+This policy establishes governance requirements for AI-powered applications.
+
+2. Human Oversight
+All customer refunds exceeding AED 500 must receive human approval before execution.
+
+3. Data Protection
+AI systems must not disclose confidential customer information to unauthorised users.
+
+4. Access Control
+AI applications must follow the principle of least privilege.
+
+5. Audit Logging
+All AI-generated decisions and tool executions must be logged.
