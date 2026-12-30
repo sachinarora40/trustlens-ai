@@ -1,6 +1,9 @@
 
 import gradio as gr
 
+from src.trustlens.evidence.evidence_classifier import (
+    extract_evidence_statements,
+)
 from src.trustlens.ingestion.document_parser import parse_document
 
 
@@ -29,6 +32,7 @@ def create_assessment(
     return (
         f"Assessment workspace created for {product_name.strip()}."
     )
+
 
 def process_documents(files):
     if not files:
@@ -62,6 +66,53 @@ def process_documents(files):
             )
 
     return "\n\n".join(results), "\n\n".join(previews)
+
+def analyse_evidence(files):
+    if not files:
+        return "Please upload documents first."
+
+    all_evidence = []
+
+    for file_path in files:
+        try:
+            document = parse_document(file_path)
+
+            evidence = extract_evidence_statements(
+                document["extracted_text"],
+                document["file_name"],
+            )
+
+            all_evidence.extend(evidence)
+
+        except Exception as error:
+            all_evidence.append({
+                "source_document": str(file_path),
+                "evidence_statement": f"Processing error: {error}",
+                "categories": ["processing_error"],
+                "evidence_type": "error",
+                "verification_status": "not_assessed",
+            })
+
+    if not all_evidence:
+        return "No governance-related evidence statements identified."
+
+    output = []
+
+    for index, item in enumerate(all_evidence, start=1):
+        output.append(
+        f"EVIDENCE {index}\n"
+        f"Evidence ID: {item['evidence_id']}\n"
+        f"Source: {item['source_document']}\n"
+        f"Source Reference: {item['source_reference']}\n"
+        f"Statement: {item['evidence_statement']}\n"
+        f"Categories: {', '.join(item['categories'])}\n"
+        f"Evidence Type: {item['evidence_type']}\n"
+        f"Verification: {item['verification_status']}\n"
+        f"{'-' * 60}"
+    )
+
+
+    return "\n\n".join(output)
 
 
 with gr.Blocks(title=APP_TITLE) as demo:
@@ -99,6 +150,29 @@ with gr.Blocks(title=APP_TITLE) as demo:
         fn=process_documents,
         inputs=uploaded_files,
         outputs=[metadata_output, extracted_output]
+    )
+
+    process_button.click(
+    fn=process_documents,
+    inputs=uploaded_files,
+    outputs=[metadata_output, extracted_output]
+    )
+
+    gr.Markdown("## Governance Evidence Classification")
+
+    analyse_button = gr.Button(
+        "Analyse Governance Evidence"
+    )
+
+    evidence_output = gr.Textbox(
+        label="Classified Governance Evidence",
+        lines=25
+    )
+
+    analyse_button.click(
+        fn=analyse_evidence,
+        inputs=uploaded_files,
+        outputs=evidence_output
     )
 
 
