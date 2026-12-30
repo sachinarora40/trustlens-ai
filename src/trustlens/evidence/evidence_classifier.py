@@ -14,6 +14,7 @@ EVIDENCE_CATEGORIES = {
         "supervisor approval",
         "human in the loop",
     ],
+
     "data_privacy": [
         "personal information",
         "personal data",
@@ -25,6 +26,7 @@ EVIDENCE_CATEGORIES = {
         "unauthorized disclosure",
         "sensitive information",
     ],
+
     "access_control": [
         "access control",
         "least privilege",
@@ -35,7 +37,11 @@ EVIDENCE_CATEGORIES = {
         "authorization",
         "permissions",
         "access restricted",
+        "access is restricted",
+        "access must be restricted",
+        "access to customer information must be restricted",
     ],
+
     "audit_logging": [
         "audit logging",
         "audit log",
@@ -44,7 +50,9 @@ EVIDENCE_CATEGORIES = {
         "monitoring",
         "logged",
         "traceability",
+        "must be monitored",
     ],
+
     "risk_management": [
         "risk assessment",
         "risk management",
@@ -53,14 +61,15 @@ EVIDENCE_CATEGORIES = {
         "risk monitoring",
         "security risk",
     ],
+
     "ai_transparency": [
-    "explainability",
-    "transparency",
-    "explainable ai",
-    "disclose ai usage",
-    "disclosure of ai usage",
-    "explanation of ai decisions",
-    "explain ai decisions",
+        "explainability",
+        "transparency",
+        "explainable ai",
+        "disclose ai usage",
+        "disclosure of ai usage",
+        "explanation of ai decisions",
+        "explain ai decisions",
     ],
 }
 
@@ -92,6 +101,22 @@ def classify_statement(statement: str) -> list[str]:
                 break
 
     return matched_categories
+
+def classify_evidence_type(
+    statement: str,
+    document_name: str,
+) -> str:
+    """
+    Identify whether a statement originates from
+    governance documentation or architecture documentation.
+    """
+
+    document_name_lower = document_name.lower()
+
+    if "architecture" in document_name_lower:
+        return "technical_architecture_statement"
+
+    return "documented_governance_claim"
 
 # Takes the extracted document text, separates it into statements, identifies governance-related statements 
 # and creates structured evidence records.
@@ -201,7 +226,9 @@ def extract_evidence_statements(
             ),
             "evidence_statement": statement,
             "categories": categories,
-            "evidence_type": "documented_governance_claim",
+            "evidence_type": classify_evidence_type(
+            statement,
+            document_name,),
             "verification_status": "not_independently_verified",
         })
 
